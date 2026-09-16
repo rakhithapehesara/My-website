@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 10-in-1 සුපිරි ක්‍රීඩා කලාපය</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* ROOPA Design System Dark Background Gradient */
+        body {
+            background: linear-gradient(135deg, #071017 0%, #0d1e28 50%, #122836 100%);
+            color: #e0f2fe;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(7, 16, 23, 0.8);
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid rgba(0, 217, 214, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: #00d9d6;
+            text-shadow: 0 0 12px rgba(0, 217, 214, 0.4);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+        }
+
+        /* Sidebar Menu Styles */
+        .sidebar {
+            width: 280px;
+            background: rgba(10, 24, 34, 0.6);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            overflow-y: auto;
+            max-height: calc(100vh - 85px);
+            backdrop-filter: blur(5px);
+        }
+
+        .sidebar h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #00d9d6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .game-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .game-btn:hover, .game-btn.active {
+            background: linear-gradient(90deg, #00d9d6 0%, #008080 100%);
+            color: #ffffff;
+            border-color: #00d9d6;
+            box-shadow: 0 0 15px rgba(0, 217, 214, 0.3);
+            transform: translateX(4px);
+        }
+
+        .game-btn span {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+
+        /* Game Screen Area */
+        .game-screen {
+            flex: 1;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .game-card {
+            display: none;
+            background: rgba(15, 30, 42, 0.85);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid rgba(0, 217, 214, 0.2);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+        }
+
+        .game-card.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-card h2 {
+            margin-bottom: 15px;
+            color: #00d9d6;
+        }
+
+        /* Buttons Theme */
+        .btn {
+            background: linear-gradient(135deg, #00d9d6, #009999);
+            color: #071017;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 217, 214, 0.2);
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #ff9f43, #ff793f);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 159, 67, 0.3);
+        }
+
+        .status {
+            font-size: 1.1rem;
+            margin: 10px 0;
+            font-weight: bold;
+            color: #38ef7d;
+        }
+
+        /* Game Elements */
+        canvas {
+            background: #071017;
+            border: 2px solid rgba(0, 217, 214, 0.3);
+            border-radius: 8px;
+            display: block;
+        }
+
+        .snake-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 180px;
+            margin-top: 15px;
+        }
+
+        .control-btn {
+            background: rgba(0, 217, 214, 0.1);
+            border: 1px solid rgba(0, 217, 214, 0.3);
+            color: #00d9d6;
+            font-size: 1.5rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .control-btn:active {
+            background: #00d9d6;
+            color: #071017;
+            transform: scale(0.95);
+        }
+
+        .grid-board {
+            display: grid;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .cell {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .cell:hover { background: rgba(0, 217, 214, 0.15); }
+
+        input[type="number"], input[type="text"] {
+            padding: 10px;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 217, 214, 0.3);
+            background: rgba(7, 16, 23, 0.9);
+            color: #fff;
+            outline: none;
+            text-align: center;
+            margin: 10px 0;
+            width: 80%;
+        }
+        
+        input:focus {
+            border-color: #00d9d6;
+            box-shadow: 0 0 8px rgba(0, 217, 214, 0.4);
+        }
+
+        .rps-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .rps-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 217, 214, 0.3);
+            color: #fff;
+            font-size: 1.5rem;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s;
+        }
+        .rps-btn:hover { background: #00d9d6; color: #071017; }
+
+        .click-circle {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #00d9d6 0%, #007777 100%);
+            color: #071017;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 217, 214, 0.4);
+            user-select: none;
+            transition: transform 0.1s;
+        }
+        .click-circle:active { transform: scale(0.92); }
+
+        @media (max-width: 768px) {
+            .main-container { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                max-height: 120px;
+                display: flex;
+                overflow-x: auto;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                padding: 10px;
+            }
+            .sidebar h3 { display: none; }
+            .game-btn {
+                min-width: 140px;
+                margin-bottom: 0;
+                margin-right: 8px;
+                justify-content: center;
+                padding: 8px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎮 10-in-1 සුපිරි ක්‍රීඩා කලාපය</h1>
+    </header>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <h3>ගේම්ස් 10</h3>
+            <button class="game-btn active" onclick="showGame('snake', this)"><span>🐍</span> Snake Game</button>
+            <button class="game-btn" onclick="showGame('ttt', this)"><span>❌</span> Tic-Tac-Toe</button>
+            <button class="game-btn" onclick="showGame('guess', this)"><span>🔢</span> Guess Number</button>
+            <button class="game-btn" onclick="showGame('rps', this)"><span>✊</span> Rock Paper Sci</button>
+            <button class="game-btn" onclick="showGame('clicker', this)"><span>⚡</span> Speed Clicker</button>
+            <button class="game-btn" onclick="showGame('math', this)"><span>➕</span> Quick Math</button>
+            <button class="game-btn" onclick="showGame('typing', this)"><span>⌨️</span> Typing Speed</button>
+            <button class="game-btn" onclick="showGame('memory', this)"><span>🃏</span> Memory Match</button>
+            <button class="game-btn" onclick="showGame('coin', this)"><span>🪙</span> Coin Toss</button>
+            <button class="game-btn" onclick="showGame('color', this)"><span>🎨</span> Color Match</button>
+        </div>
+
+        <div class="game-screen">
+
+            <!-- 1. Snake Game -->
+            <div id="g-snake" class="game-card active">
+                <h2>1. Snake Game</h2>
+                <canvas id="snakeCanvas" width="280" height="280"></canvas>
+                
+                <div class="snake-controls">
+                    <div></div>
+                    <button class="control-btn" onclick="changeDirection('UP')">▲</button>
+                    <div></div>
+                    <button class="control-btn" onclick="changeDirection('LEFT')">◀</button>
+                    <button class="control-btn" onclick="changeDirection('DOWN')">▼</button>
+                    <button class="control-btn" onclick="changeDirection('RIGHT')">▶</button>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+
+                <div class="status" id="snakeScore">ලකුණු: 0</div>
+                <button class="btn" onclick="initSnake()">නැවත පටන්ගන්න</button>
+            </div>
+
+            <!-- 2. Tic-Tac-Toe -->
+            <div id="g-ttt" class="game-card">
+                <h2>2. Tic-Tac-Toe</h2>
+                <div class="status" id="tttStatus">X ගේ වාරයයි</div>
+                <div class="grid-board" id="tttBoard" style="grid-template-columns: repeat(3, 1fr); width: 240px; height: 240px;"></div>
+                <button class="btn" onclick="initTTT()">නැවත පටන්ගන්න</button>
+            </div>
+
+            <!-- 3. Guess Number -->
+            <div id="g-guess" class="game-card">
+                <h2>3. Guess the Number</h2>
+                <p>1 ත් 100 ත් අතර මම හිතපු අංකය අනුමාන කරන්න.</p>
+                <input type="number" id="guessInput" min="1" max="100">
+                <button class="btn" onclick="checkGuess()">Check</button>
+                <div class="status" id="guessStatus"></div>
+                <button class="btn" style="background: rgba(255,255,255,0.1); color: #fff;" onclick="initGuess()">අලුත් අංකයක්</button>
+            </div>
+
+            <!-- 4. Rock Paper Scissors -->
+            <div id="g-rps" class="game-card">
+                <h2>4. Rock, Paper, Scissors</h2>
+                <div class="status" id="rpsStatus">ඔබේ තේරීම කරන්න</div>
+                <div class="rps-btns">
+                    <button class="rps-btn" onclick="playRPS('✊')">✊</button>
+                    <button class="rps-btn" onclick="playRPS('✋')">✋</button>
+                    <button class="rps-btn" onclick="playRPS('✌️')">✌️</button>
+                </div>
+                <div class="status" id="rpsResult" style="margin-top: 20px;"></div>
+            </div>
+
+            <!-- 5. Speed Clicker -->
+            <div id="g-clicker" class="game-card">
+                <h2>5. Speed Clicker</h2>
+                <p>තත්පර 10ක් ඇතුළත හැකි ඉක්මනින් රවුම ක්ලික් කරන්න!</p>
+                <div class="status" id="clickTimer">කාලය: 10s</div>
+                <div class="click-circle" id="clickTarget" onclick="registerClick()">ක්ලික්!</div>
+                <div class="status" id="clickScore">ක්ලික් ගණන: 0</div>
+                <button class="btn" onclick="initClicker()">නැවත පටන්ගන්න</button>
+            </div>
+
+            <!-- 6. Quick Math -->
+            <div id="g-math" class="game-card">
+                <h2>6. Quick Math</h2>
+                <p>පහත ගණිත ගැටලුව විසඳන්න:</p>
+                <div class="status" id="mathQuestion" style="font-size: 2rem; color: #00d9d6;"></div>
+                <input type="number" id="mathInput" placeholder="පිළිතුර">
+                <button class="btn" onclick="checkMath()">පිළිතුර යවන්න</button>
+                <div class="status" id="mathStatus"></div>
+            </div>
+
+            <!-- 7. Typing Speed Test -->
+            <div id="g-typing" class="game-card">
+                <h2>7. Typing Speed Test</h2>
+                <p>පහත වචනය ඉක්මනින් Type කරන්න:</p>
+                <div class="status" id="typeWord" style="font-size: 1.8rem; letter-spacing: 1px; color: #00d9d6;"></div>
+                <input type="text" id="typeInput" oninput="checkTyping()" placeholder="මෙහි ලියන්න">
+                <div class="status" id="typeScore">ලකුණු: 0</div>
+                <button class="btn" onclick="initTyping()">නැවත පටන්ගන්න</button>
+            </div>
+
+            <!-- 8. Memory Match -->
+            <div id="g-memory" class="game-card">
+                <h2>8. Memory Match</h2>
+                <div class="status" id="memoryStatus">කාඩ් 2ක් ගලපන්න</div>
+                <div class="grid-board" id="memoryBoard" style="grid-template-columns: repeat(4, 1fr); width: 260px;"></div>
+                <button class="btn" onclick="initMemory()">නැවත පටන්ගන්න</button>
+            </div>
+
+            <!-- 9. Coin Toss -->
+            <div id="g-coin" class="game-card">
+                <h2>9. Coin Toss (කාසිය දැමීම)</h2>
+                <div class="status" id="coinStatus">තීරණය කරන්න!</div>
+                <div style="font-size: 4rem; margin: 15px 0;" id="coinVisual">🪙</div>
+                <button class="btn" onclick="tossCoin()">කාසිය උඩ දමන්න</button>
+            </div>
+
+            <!-- 10. Color Match -->
+            <div id="g-color" class="game-card">
+                <h2>10. Color Match</h2>
+                <p>පෙන්වන වචනයේ නියම **පාට** (අකුරුවල පාට) තෝරන්න.</p>
+                <div id="colorWord" style="font-size: 2.5rem; font-weight: bold; margin: 15px 0;">COLOR</div>
+                <div class="rps-btns" id="colorButtons"></div>
+                <div class="status" id="colorScore">ලකුණු: 0</div>
+                <button class="btn" onclick="initColorGame()">නැවත පටන්ගන්න</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function showGame(gameId, btn) {
+            document.querySelectorAll('.game-card').forEach(card => card.classList.remove('active'));
+            document.querySelectorAll('.game-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(`g-${gameId}`).classList.add('active');
+            btn.classList.add('active');
+
+            if (gameId === 'snake') initSnake();
+            if (gameId === 'ttt') initTTT();
+            if (gameId === 'guess') initGuess();
+            if (gameId === 'clicker') initClicker();
+            if (gameId === 'math') initMath();
+            if (gameId === 'typing') initTyping();
+            if (gameId === 'memory') initMemory();
+            if (gameId === 'color') initColorGame();
+        }
+
+        // --- SNAKE GAME WITH THEMED COLORS ---
+        const canvas = document.getElementById("snakeCanvas");
+        const ctx = canvas.getContext("2d");
+        let sBox = 14, snake, sFood, sDir, sScore, snakeInterval;
+
+        function initSnake() {
+            clearInterval(snakeInterval);
+            snake = [{ x: 9 * sBox, y: 9 * sBox }];
+            sFood = { x: Math.floor(Math.random() * 20) * sBox, y: Math.floor(Math.random() * 20) * sBox };
+            sScore = 0; sDir = "RIGHT";
+            document.getElementById("snakeScore").innerText = "ලකුණු: " + sScore;
+            snakeInterval = setInterval(drawSnake, 130);
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.keyCode == 37 && sDir != "RIGHT") sDir = "LEFT";
+            else if (e.keyCode == 38 && sDir != "DOWN") sDir = "UP";
+            else if (e.keyCode == 39 && sDir != "LEFT") sDir = "RIGHT";
+            else if (e.keyCode == 40 && sDir != "UP") sDir = "DOWN";
+        });
+
+        function changeDirection(newDir) {
+            if (newDir === "LEFT" && sDir !== "RIGHT") sDir = "LEFT";
+            if (newDir === "UP" && sDir !== "DOWN") sDir = "UP";
+            if (newDir === "RIGHT" && sDir !== "LEFT") sDir = "RIGHT";
+            if (newDir === "DOWN" && sDir !== "UP") sDir = "DOWN";
+        }
+
+        function drawSnake() {
+            ctx.fillStyle = "#071017"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < snake.length; i++) {
+                // Head Teal, Body Light Blue/Cyan
+                ctx.fillStyle = i == 0 ? "#00d9d6" : "#48dbfb";
+                ctx.fillRect(snake[i].x, snake[i].y, sBox, sBox);
+            }
+            // Food Orange/Amber
+            ctx.fillStyle = "#ff9f43"; ctx.fillRect(sFood.x, sFood.y, sBox, sBox);
+
+            let headX = snake[0].x, headY = snake[0].y;
+            if (sDir == "LEFT") headX -= sBox;
+            if (sDir == "UP") headY -= sBox;
+            if (sDir == "RIGHT") headX += sBox;
+            if (sDir == "DOWN") headY += sBox;
+
+            if (headX == sFood.x && headY == sFood.y) {
+                sScore++; document.getElementById("snakeScore").innerText = "ලකුණු: " + sScore;
+                sFood = { x: Math.floor(Math.random() * 20) * sBox, y: Math.floor(Math.random() * 20) * sBox };
+            } else { snake.pop(); }
+
+            let newHead = { x: headX, y: headY };
+            if (headX < 0 || headX >= canvas.width || headY < 0 || headY >= canvas.height || snake.some(s => s.x === headX && s.y === headY)) {
+                clearInterval(snakeInterval);
+                document.getElementById("snakeScore").innerText = "Game Over! ලකුණු: " + sScore;
+            }
+            snake.unshift(newHead);
+        }
+
+        // --- TIC-TAC-TOE WITH THEMED COLORS ---
+        let tttTurn, tttState, tttActive;
+        function initTTT() {
+            tttTurn = "X"; tttState = ["", "", "", "", "", "", "", "", ""]; tttActive = true;
+            document.getElementById("tttStatus").innerText = "X ගේ වාරයයි";
+            const board = document.getElementById("tttBoard");
+            board.innerHTML = "";
+            for (let i = 0; i < 9; i++) {
+                board.innerHTML += `<div class="cell" style="font-size:2rem; width:75px; height:75px" onclick="playTTT(${i})"></div>`;
+            }
+        }
+        function playTTT(i) {
+            if (!tttActive || tttState[i] !== "") return;
+            tttState[i] = tttTurn;
+            const cells = document.querySelectorAll("#tttBoard .cell");
+            cells[i].innerText = tttTurn;
+            // X Teal, O Orange
+            cells[i].style.color = tttTurn === "X" ? "#00d9d6" : "#ff9f43";
+
+            if ([[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(c => tttState[c[0]] && tttState[c[0]] === tttState[c[1]] && tttState[c[0]] === tttState[c[2]])) {
+                document.getElementById("tttStatus").innerText = `🎉 Player ${tttTurn} දිනුවා!`;
+                tttActive = false; return;
+            }
+            if (!tttState.includes("")) { document.getElementById("tttStatus").innerText = "🤝 සම විය!"; return; }
+            tttTurn = tttTurn === "X" ? "O" : "X";
+            document.getElementById("tttStatus").innerText = `${tttTurn} ගේ වාරයයි`;
+        }
+
+        // --- GUESS NUMBER ---
+        let targetNum;
+        function initGuess() {
+            targetNum = Math.floor(Math.random() * 100) + 1;
+            document.getElementById("guessStatus").innerText = "අලුත් අංකයක් හිතුවා!";
+            document.getElementById("guessInput").value = "";
+        }
+        function checkGuess() {
+            let val = parseInt(document.getElementById("guessInput").value);
+            let status = document.getElementById("guessStatus");
+            if (val === targetNum) status.innerText = "🎉 සුපිරි! උත්තරේ හරි.";
+            else if (val > targetNum) status.innerText = "වැඩියි! අඩු අංකයක් හිතන්න.";
+            else status.innerText = "මදියි! වැඩි අංකයක් හිතන්න.";
+        }
+
+        // --- ROCK PAPER SCISSORS ---
+        function playRPS(user) {
+            const options = ['✊', '✋', '✌️'];
+            const comp = options[Math.floor(Math.random() * 3)];
+            let result = "";
+            if (user === comp) result = "සම විය! 🤝";
+            else if ((user==='✊'&&comp==='✌️') || (user==='✋'&&comp==='✊') || (user==='✌️'&&comp==='✋')) result = "ඔබ දිනුවා! 🎉";
+            else result = "පරිගණකය දිනුවා! 💻";
+            document.getElementById("rpsStatus").innerText = `ඔබ: ${user} | පරිගණකය: ${comp}`;
+            document.getElementById("rpsResult").innerText = result;
+        }
+
+        // --- SPEED CLICKER ---
+        let clicks, clickTimeLeft, clickTimerInterval, clickActive;
+        function initClicker() {
+            clicks = 0; clickTimeLeft = 10; clickActive = true;
+            document.getElementById("clickScore").innerText = "ක්ලික් ගණන: 0";
+            document.getElementById("clickTimer").innerText = "කාලය: 10s";
+            clearInterval(clickTimerInterval);
+            clickTimerInterval = setInterval(() => {
+                clickTimeLeft--;
+                document.getElementById("clickTimer").innerText = `කාලය: ${clickTimeLeft}s`;
+                if (clickTimeLeft <= 0) {
+                    clearInterval(clickTimerInterval);
+                    clickActive = false;
+                    document.getElementById("clickTimer").innerText = "කාලය ඉවරයි!";
+                }
+            }, 1000);
+        }
+        function registerClick() {
+            if (!clickActive) return;
+            clicks++;
+            document.getElementById("clickScore").innerText = "ක්ලික් ගණන: " + clicks;
+        }
+
+        // --- QUICK MATH ---
+        let num1, num2, mathOp, mathAns;
+        function initMath() {
+            num1 = Math.floor(Math.random() * 12) + 1;
+            num2 = Math.floor(Math.random() * 12) + 1;
+            let ops = ['+', '-', '*'];
+            mathOp = ops[Math.floor(Math.random() * 3)];
+            if (mathOp === '+') mathAns = num1 + num2;
+            else if (mathOp === '-') mathAns = num1 - num2;
+            else mathAns = num1 * num2;
+            document.getElementById("mathQuestion").innerText = `${num1} ${mathOp} ${num2} = ?`;
+            document.getElementById("mathInput").value = "";
+            document.getElementById("mathStatus").innerText = "";
+        }
+        function checkMath() {
+            let ans = parseInt(document.getElementById("mathInput").value);
+            if (ans === mathAns) {
+                document.getElementById("mathStatus").innerText = "🎉 නිවැරදියි!";
+                setTimeout(initMath, 1000);
+            } else {
+                document.getElementById("mathStatus").innerText = "❌ වැරදියි, නැවත උත්සාහ කරන්න.";
+            }
+        }
+
+        // --- TYPING SPEED ---
+        const words = ["apple", "computer", "keyboard", "javascript", "developer", "internet", "website", "gaming"];
+        let typeScoreVal;
+        function initTyping() {
+            typeScoreVal = 0;
+            document.getElementById("typeScore").innerText = "ලකුණු: 0";
+            nextWord();
+        }
+        function nextWord() {
+            document.getElementById("typeWord").innerText = words[Math.floor(Math.random() * words.length)];
+            document.getElementById("typeInput").value = "";
+        }
+        function checkTyping() {
+            let input = document.getElementById("typeInput").value.trim().toLowerCase();
+            let target = document.getElementById("typeWord").innerText.toLowerCase();
+            if (input === target) {
+                typeScoreVal++;
+                document.getElementById("typeScore").innerText = "ලකුණු: " + typeScoreVal;
+                nextWord();
+            }
+        }
+
+        // --- MEMORY MATCH ---
+        let icons = ['🦁','🦁','🐯','🐯','🦊','🦊','🐻','🐻','🐼','🐼','🐨','🐨'], firstCard, secondCard, lockBoard, matches;
+        function initMemory() {
+            matches = 0; firstCard = secondCard = null; lockBoard = false;
+            icons.sort(() => Math.random() - 0.5);
+            const mBoard = document.getElementById("memoryBoard");
+            mBoard.innerHTML = "";
+            document.getElementById("memoryStatus").innerText = "කාඩ් 2ක් ගලපන්න";
+            for (let i = 0; i < 12; i++) {
+                mBoard.innerHTML += `<div class="cell" style="width:55px; height:55px; font-size:1.5rem;" data-icon="${icons[i]}" onclick="flipMemory(this)">❓</div>`;
+            }
+        }
+        function flipMemory(card) {
+            if (lockBoard || card === firstCard || card.innerText !== "❓") return;
+            card.innerText = card.getAttribute("data-icon");
+            if (!firstCard) { firstCard = card; return; }
+            secondCard = card; lockBoard = true;
+            if (firstCard.getAttribute("data-icon") === secondCard.getAttribute("data-icon")) {
+                matches++; firstCard = secondCard = null; lockBoard = false;
+                if (matches === 6) document.getElementById("memoryStatus").innerText = "🎉 සියල්ල ගැලපුවා!";
+            } else {
+                setTimeout(() => {
+                    firstCard.innerText = secondCard.innerText = "❓";
+                    firstCard = secondCard = null; lockBoard = false;
+                }, 1000);
+            }
+        }
+
+        // --- COIN TOSS ---
+        function tossCoin() {
+            const visual = document.getElementById("coinVisual");
+            visual.style.transform = "rotateY(720deg)";
+            visual.style.transition = "transform 1s";
+            setTimeout(() => {
+                const side = Math.random() > 0.5 ? "🪙 Heads (සිරස)" : "🪙 Tails (අගය)";
+                document.getElementById("coinStatus").innerText = side;
+                visual.style.transform = "rotateY(0deg)";
+                visual.style.transition = "none";
+            }, 1000);
+        }
+
+        // --- COLOR MATCH WITH UPDATED ACCENT COLORS ---
+        const colorNames = ["RED", "BLUE", "GREEN", "YELLOW"];
+        const colorHex = ["#ff4757", "#00d9d6", "#2ed573", "#ffa502"];
+        let cWordColorIndex, colorScoreVal;
+        function initColorGame() {
+            colorScoreVal = 0;
+            document.getElementById("colorScore").innerText = "ලකුණු: 0";
+            nextColorWord();
+        }
+        function nextColorWord() {
+            let textIndex = Math.floor(Math.random() * 4);
+            cWordColorIndex = Math.floor(Math.random() * 4);
+            const wordEl = document.getElementById("colorWord");
+            wordEl.innerText = colorNames[textIndex];
+            wordEl.style.color = colorHex[cWordColorIndex];
+            
+            const btnArea = document.getElementById("colorButtons");
+            btnArea.innerHTML = "";
+            for (let i = 0; i < 4; i++) {
+                btnArea.innerHTML += `<button class="rps-btn" style="background:${colorHex[i]}; border:none; height:45px;" onclick="checkColor(${i})"></button>`;
+            }
+        }
+        function checkColor(clickedIndex) {
+            if (clickedIndex === cWordColorIndex) {
+                colorScoreVal++;
+                document.getElementById("colorScore").innerText = "ලකුණු: " + colorScoreVal;
+                nextColorWord();
+            } else {
+                initColorGame();
+            }
+        }
+
+        window.onload = () => { initSnake(); };
+    </script>
+</body>
+</html>
