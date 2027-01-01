@@ -1,0 +1,17 @@
+# The website files live in the repository root. The build copies them to dist/
+# so server code and packages are not published with the site.
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[dev]
+  framework = "#static"
+  publish = "."
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Cache-Control = "no-cache"
